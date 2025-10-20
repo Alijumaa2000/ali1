@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>منصّة تحويل النص إلى فيديو — علي الجبوري</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg1:#0b1020;
+    --bg2:#0f1724;
+    --accent:#ffd166;
+    --accent-2:#7c5cff;
+    --glass: rgba(255,255,255,0.04);
+    --muted:#9aa4b2;
+    --card:#0f1726;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Cairo', sans-serif;
+    background: radial-gradient(1200px 800px at 10% 10%, rgba(124,92,255,0.10), transparent 6%),
+                radial-gradient(900px 600px at 90% 90%, rgba(255,209,102,0.06), transparent 6%),
+                linear-gradient(180deg,var(--bg1),var(--bg2));
+    color:#eaf0f6;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+  }
+
+  .wrap{
+    width:100%;
+    max-width:980px;
+    border-radius:20px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    box-shadow: 0 10px 40px rgba(2,6,23,0.7), inset 0 1px 0 rgba(255,255,255,0.02);
+    padding:28px;
+    backdrop-filter: blur(8px) saturate(1.05);
+    border: 1px solid rgba(255,255,255,0.03);
+    overflow:hidden;
+  }
+
+  header{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .brand{
+    display:flex;
+    gap:14px;
+    align-items:center;
+  }
+  .logo {
+    width:66px; height:66px; border-radius:14px;
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; color:#07111c; font-size:22px;
+    box-shadow: 0 6px 18px rgba(124,92,255,0.18);
+    transform: rotate(-8deg);
+  }
+  .title{
+    line-height:1;
+  }
+  .title h1{ margin:0; font-size:20px; letter-spacing:0.6px; }
+  .title p{ margin:0; color:var(--muted); font-size:13px; }
+
+  .controls{
+    display:flex; gap:10px; align-items:center;
+  }
+  .credit{
+    font-weight:700; color:var(--muted); font-size:13px;
+    padding:8px 12px; border-radius:10px; background:var(--glass);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr 420px;
+    gap:20px;
+    align-items:start;
+  }
+
+  /* left column - interaction */
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+    padding:18px; border-radius:14px; border:1px solid rgba(255,255,255,0.02);
+    box-shadow: 0 6px 20px rgba(2,6,23,0.45);
+  }
+  label{ display:block; color:var(--muted); font-size:13px; margin-bottom:8px; }
+  input[type="text"], textarea, select{
+    width:100%; padding:12px 14px; border-radius:12px; border:none; outline:none;
+    background:#07122610; color:inherit; font-size:15px; margin-bottom:12px;
+  }
+  textarea{ min-height:96px; resize:vertical; }
+
+  .actions{ display:flex; gap:10px; align-items:center; margin-top:6px; }
+  button.primary{
+    padding:12px 18px; border-radius:12px; border:none; cursor:pointer;
+    font-weight:700; background: linear-gradient(90deg,var(--accent-2),var(--accent));
+    color:#07111c; box-shadow: 0 8px 28px rgba(124,92,255,0.18);
+    transform: translateY(0); transition: transform .12s ease, box-shadow .12s ease;
+  }
+  button.primary:active{ transform: translateY(2px); box-shadow: 0 6px 16px rgba(124,92,255,0.12); }
+  button.ghost{
+    padding:10px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.06);
+    background:transparent; color:var(--muted); cursor:pointer;
+  }
+
+  .small { font-size:13px; color:var(--muted); }
+
+  /* right column - preview */
+  .preview{
+    display:flex; flex-direction:column; gap:12px; align-items:center;
+    justify-content:flex-start;
+  }
+  video{
+    width:100%; border-radius:12px; background:#000; box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+    max-height:420px;
+  }
+
+  .meta{
+    width:100%; display:flex; gap:8px; align-items:center; justify-content:space-between;
+  }
+  .meta .info{ color:var(--muted); font-size:13px; }
+  .meta .download-actions{ display:flex; gap:8px; align-items:center; }
+
+  .progress-wrap{ width:100%; margin-top:10px; display:none; }
+  .progress{
+    height:10px; width:100%; background: rgba(255,255,255,0.03); border-radius:999px; overflow:hidden;
+  }
+  .progress > i{
+    display:block; height:100%; width:0%; background: linear-gradient(90deg,var(--accent-2),var(--accent));
+    transition: width .18s linear;
+  }
+
+  .notice{ color:var(--muted); font-size:13px; margin-top:8px; text-align:center; }
+
+  footer{
+    margin-top:16px; display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:13px;
+  }
+
+  /* voices box */
+  .voices {
+    display:flex; gap:8px; align-items:center; margin-top:6px; flex-wrap:wrap;
+  }
+  .voices select, .voices input[type="range"] { max-width:220px; }
+
+  .rights {
+    margin-top:14px;
+    display:flex;
+    gap:10px;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px;
+    border-radius:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .rights .left { font-weight:700; }
+  .rights .right a { color:var(--accent); text-decoration:none; background:rgba(255,255,255,0.02); padding:8px 10px; border-radius:8px; }
+
+  /* responsive */
+  @media (max-width:920px){
+    .grid{ grid-template-columns: 1fr; }
+    .preview{ order:-1; }
+    header{ flex-direction:column; align-items:flex-start; gap:12px; }
+    .controls{ width:100%; justify-content:space-between; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <div class="brand">
+        <div class="logo">AJ</div>
+        <div class="title">
+          <h1>منصّة تحويل النص إلى فيديو</h1>
+          <p>صفّ، تولّد، وشاهد — الآن مع ميزة الأصوات</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="credit">👑 علي الجبوري 🦅</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <label for="prompt">اكتب وصف الفيديو (مثال: "a boy running in the rain cinematic 4k")</label>
+        <textarea id="prompt" placeholder="اكتب وصف الفيديو هنا..."></textarea>
+
+        <div style="display:flex; gap:10px; align-items:center; justify-content:space-between;">
+          <div style="flex:1">
+            <div class="small">اختر صوت للقراءة</div>
+            <div class="voices">
+              <select id="voiceSelect"></select>
+              <label class="small">السرعة <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+              <label class="small">النبرة <input id="pitch" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+            </div>
+          </div>
+
+          <div style="width:160px; display:flex; flex-direction:column; gap:8px;">
+            <button class="primary" id="generateBtn">🎬 توليد الفيديو</button>
+            <button class="ghost" id="speakBtn" title="استمع للقراءة">🔊 استمع للصوت</button>
+            <button class="ghost" id="saveAudioBtn" title="حفظ ملف الصوت">💾 حفظ الصوت</button>
+          </div>
+        </div>
+
+        <div class="actions" style="margin-top:12px;">
+          <button class="ghost" id="copyBtn" title="نسخ الوصف إلى الحافظة">نسخ الوصف</button>
+          <button class="ghost" id="clearBtn" title="مسح الحقل">مسح</button>
+        </div>
+
+        <div class="progress-wrap" style="display:none;">
+          <div class="progress"><i id="progressBar"></i></div>
+          <div class="notice" id="progressText">جاري التحميل...</div>
+        </div>
+
+        <p class="notice" id="status">اضغط على "توليد الفيديو" لبدء العملية — الموقع يتصل مباشرة بالـAPI.</p>
+
+        <div class="rights" aria-live="polite">
+          <div class="left">👑 علي الجبوري 🦅</div>
+          <div class="right">
+            تواصل: <a id="waLink" href="https://wa.me/9647828307442" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview card">
+        <video id="player" controls playsinline></video>
+
+        <div class="meta">
+          <div class="info" id="metaInfo">لم يتم إنشاء فيديو حتى الآن.</div>
+          <div class="download-actions">
+            <button class="ghost" id="saveBtn" disabled>⬇️ حفظ الفيديو</button>
+            <a id="rawLink" class="ghost" style="text-decoration:none; display:none;" target="_blank" rel="noopener">رابط مباشر</a>
+          </div>
+        </div>
+
+        <div style="width:100%; text-align:center; margin-top:8px;">
+          <small style="color:var(--muted)">ملاحظة: يعتمد نجاح التحميل على كيفية استرجاع الـAPI للفيديو (رابط JSON أو ملف مباشر) وسياسات CORS.</small>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div id="footerLeft" style="opacity:0.9"></div>
+      <div style="opacity:0.9">API: yabes-desu.workers.dev • اتصال مباشر</div>
+    </footer>
+  </div>
+
+<script>
+  const API_BASE = "https://api.yabes-desu.workers.dev/ai/tool/txt2video";
+  const promptInput = document.getElementById('prompt');
+  const generateBtn = document.getElementById('generateBtn');
+  const player = document.getElementById('player');
+  const saveBtn = document.getElementById('saveBtn');
+  const rawLink = document.getElementById('rawLink');
+  const status = document.getElementById('status');
+  const progressWrap = document.querySelector('.progress-wrap');
+  const progressBar = document.getElementById('progressBar');
+  const progressText = document.getElementById('progressText');
+  const metaInfo = document.getElementById('metaInfo');
+  const copyBtn = document.getElementById('copyBtn');
+  const clearBtn = document.getElementById('clearBtn');
+
+  // voices
+  const voiceSelect = document.getElementById('voiceSelect');
+  const rateInput = document.getElementById('rate');
+  const pitchInput = document.getElementById('pitch');
+  const speakBtn = document.getElementById('speakBtn');
+  const saveAudioBtn = document.getElementById('saveAudioBtn');
+
+  let currentVideoUrl = null;
+  let currentBlob = null;
+  let currentFilename = `ali_aljubouri_${Date.now()}.mp4`;
+
+  function setStatus(text, isError=false){
+    status.textContent = text;
+    status.style.color = isError ? '#ff9b9b' : '';
+  }
+
+  // populate voices
+  function loadVoices(){
+    const voices = speechSynthesis.getVoices();
+    voiceSelect.innerHTML = '';
+    voices.forEach((v, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = `${v.name} — ${v.lang}${v.default ? ' (افتراضي)' : ''}`;
+      voiceSelect.appendChild(opt);
+    });
+  }
+  // some browsers load voices asynchronously
+  loadVoices();
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  speakBtn.addEventListener('click', () => {
+    const text = (promptInput.value || '').trim() || 'هذا مثال للصوت. عدّل النص ثم اضغط تشغيل.';
+    speakText(text);
+  });
+
+  function speakText(text){
+    if(!('speechSynthesis' in window)){
+      alert('المتصفح لا يدعم واجهة SpeechSynthesis (النطق). جرب Chrome أو Firefox.');
+      return;
+    }
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const voices = speechSynthesis.getVoices();
+    const idx = parseInt(voiceSelect.value||0,10);
+    if(voices[idx]) utter.voice = voices[idx];
+    utter.rate = parseFloat(rateInput.value || 1);
+    utter.pitch = parseFloat(pitchInput.value || 1);
+    utter.onstart = () => setStatus('🔊 بدأ تشغيل الصوت...');
+    utter.onend = () => setStatus('✅ انتهى تشغيل الصوت.');
+    utter.onerror = (e) => setStatus('❌ خطأ أثناء تشغيل الصوت: ' + e.error, true);
+    speechSynthesis.speak(utter);
+  }
+
+  // saveAudioBtn: attempts to record the synthesized speech by requesting audio capture of the tab.
+  saveAudioBtn.addEventListener('click', async () => {
+    if(!('speechSynthesis' in window)){
+      alert('المتصفح لا يدعم SpeechSynthesis، لا يمكن حفظ الصوت هنا.');
+      return;
+    }
+    // نص القراءة
+    const text = (promptInput.value || '').trim() || 'هذا مثال للصوت. عدّل النص ثم اضغط تشغيل.';
+    // بعض المتصفحات لا تسمح بالتقاط صوت التبويب. نعرض رسالة واضحة.
+    const confirmMsg = 'لحفظ ملف الصوت سيحتاج المتصفح إلى مشاركة صوت النافذة/التبويب (نافذة مشاركة الصوت). اضغط موافق للمتابعة.';
+    if(!confirm(confirmMsg)){ return; }
+
+    try {
+      // اطلب إذن التقاط الصوت من التبويب/الشاشة (يعطي أفضل فرصة لالتقاط صوت speechSynthesis)
+      const stream = await navigator.mediaDevices.getDisplayMedia({ audio: true, video: false });
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+      recorder.ondataavailable = e => chunks.push(e.data);
+      recorder.start();
+
+      // شغّل النص
+      await new Promise((resolve, reject) => {
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = speechSynthesis.getVoices();
+        const idx = parseInt(voiceSelect.value||0,10);
+        if(voices[idx]) utter.voice = voices[idx];
+        utter.rate = parseFloat(rateInput.value || 1);
+        utter.pitch = parseFloat(pitchInput.value || 1);
+        utter.onend = resolve;
+        utter.onerror = reject;
+        speechSynthesis.speak(utter);
+      });
+
+      // أوقف التسجيل بعد انتهاء النطق
+      await new Promise(r => setTimeout(r, 250));
+      recorder.stop();
+
+      const blob = await new Promise(res => {
+        recorder.onstop = () => res(new Blob(chunks, { type: 'audio/webm' }));
+      });
+
+      // إيقاف كل مسارات البث
+      stream.getTracks().forEach(t => t.stop());
+
+      // تنزيل الملف
+      const filename = `ali_aljubouri_voice_${Date.now()}.webm`;
+      downloadBlob(blob, filename);
+      setStatus('✅ تم حفظ ملف الصوت (webm) — تحقق من مجلد التنزيلات.');
+    } catch (err) {
+      console.error(err);
+      alert('فشل حفظ الصوت تلقائيًا — السبب غالبًا قيود المتصفح (CORS / سياسات التقاط الصوت). يمكنك تسجيل الشاشة/الصوت يدوياً أو استخدام خدمة TTS خارجية لتحصل على ملف صوت.');
+      setStatus('⚠️ تعذّر حفظ الصوت تلقائيًا — تحقق من أذونات المتصفح.');
+    }
+  });
+
+  // النسخ والمسح
+  copyBtn.addEventListener('click', () => {
+    const txt = promptInput.value.trim();
+    if(!txt){ alert('لا يوجد نص ليُنسخ'); return; }
+    navigator.clipboard?.writeText(txt).then(()=> {
+      setStatus('✅ تم نسخ الوصف للحافظة');
+    }).catch(()=> setStatus('⚠️ فشل نسخ الوصف'));
+  });
+  clearBtn.addEventListener('click', () => {
+    promptInput.value = '';
+    setStatus('تم مسح الحقل');
+  });
+
+  generateBtn.addEventListener('click', async () => {
+    const prompt = promptInput.value.trim();
+    if(!prompt){ alert('📝 الرجاء إدخال وصف الفيديو أولاً'); return; }
+
+    setStatus('⏳ جاري الاتصال بالـAPI وطلب إنشاء الفيديو — قد يستغرق بعض الوقت ...');
+    metaInfo.textContent = 'جارِ إنشاء الفيديو...';
+    player.pause(); player.removeAttribute('src'); player.load();
+    saveBtn.disabled = true; rawLink.style.display='none';
+    progressWrap.style.display='block'; updateProgress(2, 'بدء العملية...');
+
+    try{
+      const url = API_BASE + '?prompt=' + encodeURIComponent(prompt);
+      const res = await fetch(url, { method: 'GET' });
+
+      if(!res.ok) throw new Error('خطأ من الـAPI: ' + res.status);
+
+      const ctype = res.headers.get('Content-Type') || '';
+      let videoUrl = '';
+
+      if(ctype.includes('application/json')){
+        const data = await res.json();
+        videoUrl = data.url || data.video || data.result || data.data || '';
+        if(!videoUrl) throw new Error('❌ لم يتم العثور على رابط فيديو في رد الـAPI.');
+      } else {
+        updateProgress(15, 'استلام ملف الفيديو...');
+        const blob = await res.blob();
+        currentBlob = blob;
+        const blobUrl = URL.createObjectURL(blob);
+        videoUrl = blobUrl;
+        currentVideoUrl = blobUrl;
+      }
+
+      if(videoUrl.startsWith('blob:')){
+        player.src = videoUrl;
+        player.style.display = 'block';
+        currentVideoUrl = videoUrl;
+        metaInfo.textContent = 'تم إنشاء فيديو (مصدر: blob).';
+        saveBtn.disabled = false;
+        updateProgress(100, 'جاهز للمشاهدة');
+        setStatus('✅ تم توليد الفيديو بنجاح');
+        return;
+      }
+
+      if(videoUrl.startsWith('http://') || videoUrl.startsWith('https://')){
+        rawLink.href = videoUrl;
+        rawLink.textContent = 'فتح الرابط الخارجي';
+        rawLink.style.display = 'inline-block';
+
+        updateProgress(22, 'جاري جلب ملف الفيديو من الخادم...');
+        try {
+          const {blob, filename} = await fetchWithProgress(videoUrl, (percent, loaded, total) => {
+            updateProgress(Math.min(90, 22 + Math.round((percent||0) * 0.7)), `تحميل الفيديو ${percent || 0}% — ${formatBytes(loaded)} / ${total ? formatBytes(total) : '???'}`);
+          });
+          currentBlob = blob;
+          currentFilename = filename || currentFilename;
+          const blobUrl = URL.createObjectURL(blob);
+          player.src = blobUrl;
+          player.style.display = 'block';
+          currentVideoUrl = blobUrl;
+          saveBtn.disabled = false;
+          metaInfo.textContent = `حجم الفيديو: ${formatBytes(blob.size)}`;
+          updateProgress(100, 'جاهز للمشاهدة');
+          setStatus('✅ تم توليد الفيديو وتحميله محليًا');
+        } catch (errFetch) {
+          console.warn('تعذّر تحميل الفيديو لتحويله لملف محلي:', errFetch);
+          player.src = videoUrl;
+          player.style.display = 'block';
+          currentVideoUrl = videoUrl;
+          saveBtn.disabled = false;
+          metaInfo.textContent = `مصدر خارجي — قد تحتاج "فتح الرابط" للحفظ.`;
+          setStatus('⚠️ تم عرض الفيديو من رابط خارجي — إذا لم يعمل التحميل تلقائيًا استخدم "فتح الرابط".');
+          updateProgress(100, 'معروض من رابط خارجي');
+        }
+      } else {
+        throw new Error('نوع رابط الفيديو غير مدعوم: ' + videoUrl);
+      }
+
+    } catch (err){
+      console.error(err);
+      setStatus('❌ حدث خطأ: ' + (err.message || err), true);
+      metaInfo.textContent = 'فشل الإنشاء.';
+      progressWrap.style.display='none';
+      updateProgress(0, '');
+    }
+  });
+
+  // حفظ الفيديو
+  saveBtn.addEventListener('click', async () => {
+    if(!currentVideoUrl && !currentBlob){
+      alert('لا يوجد فيديو لحفظه الآن.');
+      return;
+    }
+
+    if(currentBlob){
+      downloadBlob(currentBlob, currentFilename);
+      return;
+    }
+
+    if(currentVideoUrl && (currentVideoUrl.startsWith('http://') || currentVideoUrl.startsWith('https://'))){
+      try{
+        setStatus('⏳ جاري تحميل الفيديو للحفظ — قد يستغرق وقتًا...');
+        const {blob, filename} = await fetchWithProgress(currentVideoUrl, (p, l, t) => {
+          updateProgress(Math.round(80 + (p||0)*0.2), `تحميل للحفظ ${p || 0}%`);
+        });
+        downloadBlob(blob, filename || currentFilename);
+        setStatus('✅ تم حفظ الفيديو محليًا');
+      } catch(err){
+        console.error(err);
+        setStatus('⚠️ تعذّر حفظ الملف (قيود CORS). سيفتح الرابط المباشر كحل بديل.');
+        window.open(currentVideoUrl, '_blank');
+      }
+    } else {
+      const a = document.createElement('a');
+      a.href = currentVideoUrl;
+      a.download = currentFilename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+  });
+
+  // fetchWithProgress
+  async function fetchWithProgress(url, onProgress){
+    const resp = await fetch(url, { method: 'GET' });
+    if(!resp.ok) throw new Error('خطأ أثناء جلب الملف: ' + resp.status);
+    const contentLength = resp.headers.get('Content-Length');
+    const filename = guessFilenameFromHeaders(resp) || '';
+    const total = contentLength ? parseInt(contentLength, 10) : null;
+
+    if(!resp.body) {
+      const blob = await resp.blob();
+      onProgress?.(100, blob.size, total);
+      return { blob, filename };
+    }
+
+    const reader = resp.body.getReader();
+    const chunks = [];
+    let received = 0;
+    while(true){
+      const { done, value } = await reader.read();
+      if(done) break;
+      chunks.push(value);
+      received += value.length;
+      if(total) onProgress?.(Math.round((received/total)*100), received, total);
+      else onProgress?.(null, received, total);
+    }
+    const blob = new Blob(chunks, { type: resp.headers.get('Content-Type') || 'video/mp4' });
+    return { blob, filename };
+  }
+
+  function updateProgress(percent, text){
+    if(percent === null || percent === undefined) percent = 0;
+    progressBar.style.width = (percent) + '%';
+    progressText.textContent = text || '';
+  }
+
+  function formatBytes(bytes){
+    if(bytes === 0) return '0 B';
+    const k = 1024, dm = 2;
+    const sizes = ['B','KB','MB','GB','TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+  }
+
+  function guessFilenameFromHeaders(response){
+    const cd = response.headers.get('Content-Disposition') || '';
+    const m = cd.match(/filename\*=UTF-8''(.+)|filename="([^"]+)"|filename=(\S+)/i);
+    if(m){
+      return decodeURIComponent((m[1]||m[2]||m[3]||'').replace(/["']/g,''));
+    }
+    try{
+      const url = new URL(response.url);
+      const parts = url.pathname.split('/');
+      const last = parts[parts.length-1] || '';
+      if(last.includes('.')) return last;
+    }catch(e){}
+    return '';
+  }
+
+  function downloadBlob(blob, filename){
+    const link = document.createElement('a');
+    const blobUrl = URL.createObjectURL(blob);
+    link.href = blobUrl;
+    link.download = filename || `video_${Date.now()}.mp4`;
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(()=> {
+      URL.revokeObjectURL(blobUrl);
+      link.remove();
+    }, 1500);
+  }
+
+  // اختصار: إدخال enter لتوليد
+  promptInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)) generateBtn.click(); // ctrl+enter to generate
+  });
+
+  // تهيئة الواجهة عند التحميل
+  (function init(){
+    // العرض الافتراضي لوصف توضيحي
+    promptInput.value = 'a boy running in the rain cinematic 4k';
+    setStatus('جاهز — اكتب وصفاً ثم اضغط توليد. لا تنسّ تجربة ميزة الأصوات.');
+    // footer contact already set in HTML
+  })();
+
+</script>
+</body>
+</html>
